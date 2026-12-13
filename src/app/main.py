@@ -7,7 +7,7 @@ config = get_config()
 
 app = FastAPI(title="Atomico API")
 
-# Include router for items endpoints
+# Include router for items endpoints with prefix="/api"
 app.include_router(router, prefix="/api")
 
 
