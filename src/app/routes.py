@@ -2,6 +2,11 @@ from fastapi import APIRouter, HTTPException, status
 from app.db import get_connection, init_db
 from app.models import ItemCreate, ItemOut
 from datetime import datetime
+import sys
+
+# Add src to path to import app from main
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from pathlib import Path
 
 router = APIRouter()
 
@@ -9,6 +14,8 @@ router = APIRouter()
 @router.post("/api/items", response_model=ItemOut, status_code=status.HTTP_201_CREATED)
 def create_item(item: ItemCreate):
     """Create a new item."""
+    from app.main import app
+    
     db_path = app.state.db_path
     
     conn = get_connection(db_path)
@@ -37,6 +44,8 @@ def create_item(item: ItemCreate):
 @router.get("/api/items", response_model=list[ItemOut])
 def get_items():
     """Get all items."""
+    from app.main import app
+    
     db_path = app.state.db_path
     
     conn = get_connection(db_path)
@@ -52,6 +61,8 @@ def get_items():
 @router.delete("/api/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_item(item_id: int):
     """Delete an item by ID."""
+    from app.main import app
+    
     db_path = app.state.db_path
     
     conn = get_connection(db_path)
