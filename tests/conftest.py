@@ -2,6 +2,7 @@ import pytest
 from pathlib import Path
 import tempfile
 import shutil
+from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="session")
 def app_db_path():
@@ -16,7 +17,7 @@ def app_db_path():
 @pytest.fixture(scope="function")
 def app_db(app_db_path):
     """Create and initialize a fresh database for each test."""
-    from app.db import init_db, get_connection
+    from app.db import init_db
     
     db_path = Path(app_db_path)
     if not db_path.exists():
@@ -33,7 +34,7 @@ def client(app_db):
     """Create a FastAPI test client with fresh database."""
     from app.main import app
     
+    # Store db_path in app state for routes to access
     app.state.db_path = str(app_db)
     
-    with app.test_client() as client:
-        yield client
+    return TestClient(app)
