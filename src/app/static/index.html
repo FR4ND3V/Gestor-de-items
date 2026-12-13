@@ -122,16 +122,16 @@
 <body>
     <div class="container">
         <h1>📝 Atomico - Gestión de Ítems</h1>
-        
+
         <div id="error-message" class="error-message"></div>
-        
+
         <form id="item-form">
             <div class="form-group">
                 <label for="title-input">Título del ítem:</label>
-                <input 
-                    type="text" 
-                    id="title-input" 
-                    name="title" 
+                <input
+                    type="text"
+                    id="title-input"
+                    name="title"
                     placeholder="Escribe el título aquí..."
                     maxlength="120"
                     required
@@ -139,7 +139,7 @@
             </div>
             <button type="submit">Crear Ítem</button>
         </form>
-        
+
         <div class="items-list">
             <h2>Ítems existentes:</h2>
             <div id="items-container">
@@ -149,22 +149,21 @@
     </div>
 
     <script>
+        // Top-level constants — accessible from all functions
         const API_BASE = '/api/items';
-        
+        const itemsContainer = document.getElementById('items-container');
+        const titleInput = document.getElementById('title-input');
+
         document.getElementById('item-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            const titleInput = document.getElementById('title-input');
-            const errorMessage = document.getElementById('error-message');
-            const itemsContainer = document.getElementById('items-container');
-            
+
             const title = titleInput.value.trim();
-            
+
             if (!title) {
                 showError('El título no puede estar vacío.');
                 return;
             }
-            
+
             try {
                 const response = await fetch(API_BASE, {
                     method: 'POST',
@@ -173,11 +172,10 @@
                     },
                     body: JSON.stringify({ title })
                 });
-                
+
                 if (response.ok) {
-                    const newItem = await response.json();
                     titleInput.value = '';
-                    renderItems();
+                    await renderItems();
                 } else {
                     showError('Error al crear el ítem.');
                 }
@@ -185,27 +183,27 @@
                 showError('Error de conexión con el servidor.');
             }
         });
-        
+
         async function renderItems() {
             try {
                 const response = await fetch(API_BASE);
-                
+
                 if (!response.ok) {
                     throw new Error('Error al obtener los ítems.');
                 }
-                
+
                 const items = await response.json();
-                
+
                 if (items.length === 0) {
                     itemsContainer.innerHTML = '<p class="empty-state">No hay ítems aún. ¡Crea uno arriba!</p>';
                     return;
                 }
-                
+
                 itemsContainer.innerHTML = items.map(item => `
                     <div class="item-card" data-id="${item.id}">
                         <span class="item-title">${escapeHtml(item.title)}</span>
-                        <button 
-                            class="delete-btn" 
+                        <button
+                            class="delete-btn"
                             onclick="deleteItem(${item.id})"
                             aria-label="Borrar ítem ${item.id}"
                         >
@@ -213,21 +211,21 @@
                         </button>
                     </div>
                 `).join('');
-                
+
             } catch (error) {
                 console.error('Error al renderizar ítems:', error);
                 itemsContainer.innerHTML = '<p class="empty-state">Error al cargar los ítems.</p>';
             }
         }
-        
+
         async function deleteItem(itemId) {
             try {
                 const response = await fetch(`${API_BASE}/${itemId}`, {
                     method: 'DELETE'
                 });
-                
+
                 if (response.ok || response.status === 204) {
-                    renderItems();
+                    await renderItems();
                 } else if (response.status === 404) {
                     console.log('Ítem no encontrado.');
                 } else {
@@ -237,23 +235,23 @@
                 console.error('Error al borrar ítem:', error);
             }
         }
-        
+
         function showError(message) {
             const errorMessage = document.getElementById('error-message');
             errorMessage.textContent = message;
             errorMessage.style.display = 'block';
-            
+
             setTimeout(() => {
                 errorMessage.style.display = 'none';
             }, 5000);
         }
-        
+
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
-        
+
         // Render items on page load
         renderItems();
     </script>

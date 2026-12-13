@@ -2,14 +2,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from app.config import get_config
 from app.routes import router
-from app.db import init_db
 from pathlib import Path
 
 config = get_config()
 
 app = FastAPI(title="Atomico API")
 
-# Include router for items endpoints with prefix="/api"
+# Include API router with /api prefix
 app.include_router(router, prefix="/api")
 
 

@@ -1,0 +1,9 @@
+tests/test_health_and_api.py::TestHealthEndpoint::test_get_health_returns_ok          PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_post_item_creates_new_item     PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_get_items_returns_list         PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_delete_item_returns_204        PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_delete_item_returns_404_if_not_found PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_post_item_validation_422       PASSED
+tests/test_health_and_api.py::TestItemsEndpoints::test_database_isolation_between_routes PASSED
+
+7 passed in X.XXs
