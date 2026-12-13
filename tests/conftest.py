@@ -39,7 +39,10 @@ def client(app_db):
     """Create a FastAPI test client with fresh database."""
     from app.main import app
 
-    # Store db_path in app state for routes to access
+    # Override db_path in app state before the lifespan runs
     app.state.db_path = str(app_db)
 
-    return TestClient(app)
+    with TestClient(app, raise_server_exceptions=True) as c:
+        # Re-set after lifespan startup (lifespan would overwrite with config default)
+        app.state.db_path = str(app_db)
+        yield c
