@@ -1,24 +1,15 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status
 from app.db import get_connection, init_db
 from app.models import ItemCreate, ItemOut
 from datetime import datetime
-from typing import Optional
 
 router = APIRouter()
 
 
-def get_db(db_path: str):
-    """Dependency to get database connection."""
-    conn = get_connection(db_path)
-    return conn
-
-
 @router.post("/api/items", response_model=ItemOut, status_code=status.HTTP_201_CREATED)
-def create_item(item: ItemCreate, db_path: str = Depends(lambda: None)):
+def create_item(item: ItemCreate):
     """Create a new item."""
-    # Get db_path from app state or use default
-    import os
-    db_path = os.getenv("DATABASE_PATH", "./data/app.db")
+    db_path = app.state.db_path
     
     conn = get_connection(db_path)
     cursor = conn.cursor()
@@ -46,8 +37,7 @@ def create_item(item: ItemCreate, db_path: str = Depends(lambda: None)):
 @router.get("/api/items", response_model=list[ItemOut])
 def get_items():
     """Get all items."""
-    import os
-    db_path = os.getenv("DATABASE_PATH", "./data/app.db")
+    db_path = app.state.db_path
     
     conn = get_connection(db_path)
     cursor = conn.cursor()
@@ -62,8 +52,7 @@ def get_items():
 @router.delete("/api/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_item(item_id: int):
     """Delete an item by ID."""
-    import os
-    db_path = os.getenv("DATABASE_PATH", "./data/app.db")
+    db_path = app.state.db_path
     
     conn = get_connection(db_path)
     cursor = conn.cursor()
