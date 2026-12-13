@@ -3,159 +3,495 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atomico - Gestión de Ítems</title>
+    <title>Atomico</title>
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
+
+        :root {
+            --bg:        #09090b;
+            --surface:   #111113;
+            --border:    #1f1f23;
+            --border-hi: #2e2e33;
+            --text:      #fafafa;
+            --muted:     #a1a1aa;
+            --danger:    #ef4444;
+            --danger-hi: #f87171;
+            --radius:    6px;
+            --mono:      'JetBrains Mono', 'Fira Mono', 'Cascadia Code', monospace;
+            --sans:      -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Layout ── */
+        .page {
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 64px 16px 96px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header span {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .card-header svg {
+            color: var(--muted);
+        }
+
+        .card-body {
             padding: 20px;
         }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            padding: 30px;
+
+        /* ── Form ── */
+        .form-row {
+            display: flex;
+            gap: 8px;
         }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2rem;
+
+        .input-wrap {
+            flex: 1;
+            position: relative;
         }
-        .form-group {
-            margin-bottom: 20px;
+
+        .input-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
         }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 600;
-        }
+
         input[type="text"] {
             width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
-        }
-        input[type="text"]:focus {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 14px;
+            padding: 9px 12px 9px 36px;
             outline: none;
-            border-color: #667eea;
+            transition: border-color 0.15s;
         }
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            width: 100%;
+
+        input[type="text"]::placeholder {
+            color: var(--muted);
         }
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+
+        input[type="text"]:focus {
+            border-color: var(--border-hi);
         }
-        .items-list {
-            margin-top: 30px;
-            border-top: 2px solid #f0f0f0;
-            padding-top: 20px;
+
+        input[type="text"]:focus-visible {
+            outline: 2px solid #3f3f46;
+            outline-offset: 2px;
         }
-        .items-list h2 {
-            color: #333;
-            margin-bottom: 15px;
-        }
-        .item-card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
             align-items: center;
-            transition: transform 0.2s;
-        }
-        .item-card:hover {
-            transform: translateX(5px);
-            background: #f0f1f3;
-        }
-        .item-title {
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 13px;
             font-weight: 500;
-            color: #333;
-            flex: 1;
+            padding: 9px 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+            line-height: 1;
         }
-        .delete-btn {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-            padding: 8px 16px;
-            font-size: 0.9rem;
-            width: auto;
+
+        .btn:hover {
+            border-color: var(--border-hi);
+            background: #18181b;
         }
-        .delete-btn:hover {
-            box-shadow: 0 3px 15px rgba(255, 107, 107, 0.4);
+
+        .btn:active {
+            background: #1c1c1f;
         }
-        .empty-state {
-            text-align: center;
-            color: #999;
-            padding: 40px 20px;
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
         }
-        .error-message {
-            background: #fee;
-            color: #c00;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+
+        .btn-primary:hover {
+            background: #e4e4e7;
+            border-color: #e4e4e7;
+            color: var(--bg);
+        }
+
+        .btn-primary svg {
+            color: var(--bg);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: transparent;
+            color: var(--muted);
+            padding: 6px 8px;
+        }
+
+        .btn-ghost:hover {
+            background: #18181b;
+            border-color: var(--border);
+            color: var(--danger-hi);
+        }
+
+        /* ── Error banner ── */
+        .error-banner {
             display: none;
+            align-items: center;
+            gap: 8px;
+            background: #1a0a0a;
+            border: 1px solid #3f1515;
+            border-radius: var(--radius);
+            color: var(--danger-hi);
+            font-size: 13px;
+            padding: 10px 14px;
+            margin-top: 12px;
+        }
+
+        .error-banner.visible {
+            display: flex;
+        }
+
+        .error-banner svg {
+            flex-shrink: 0;
+        }
+
+        /* ── Items list ── */
+        .items-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-row:hover {
+            background: #111115;
+        }
+
+        .item-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--border-hi);
+            flex-shrink: 0;
+        }
+
+        .item-title {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-meta {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--mono);
+            flex-shrink: 0;
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 48px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state svg {
+            color: #2e2e33;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* ── Count badge ── */
+        .badge {
+            margin-left: auto;
+            font-size: 11px;
+            font-family: var(--mono);
+            color: var(--muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1px 6px;
+        }
+
+        /* ── Divider ── */
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>📝 Atomico - Gestión de Ítems</h1>
+    <div class="page">
+        <div class="container">
 
-        <div id="error-message" class="error-message"></div>
-
-        <form id="item-form">
-            <div class="form-group">
-                <label for="title-input">Título del ítem:</label>
-                <input
-                    type="text"
-                    id="title-input"
-                    name="title"
-                    placeholder="Escribe el título aquí..."
-                    maxlength="120"
-                    required
-                >
+            <!-- Header -->
+            <div class="header">
+                <svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M9 12h6M12 9v6"/>
+                </svg>
+                <div>
+                    <h1>Atomico</h1>
+                    <p>Gestión de ítems</p>
+                </div>
             </div>
-            <button type="submit">Crear Ítem</button>
-        </form>
 
-        <div class="items-list">
-            <h2>Ítems existentes:</h2>
-            <div id="items-container">
-                <p class="empty-state">No hay ítems aún. ¡Crea uno arriba!</p>
+            <!-- Create form -->
+            <div class="card">
+                <div class="card-header">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 8v8M8 12h8"/>
+                    </svg>
+                    <span>Nuevo ítem</span>
+                </div>
+                <div class="card-body">
+                    <form id="item-form">
+                        <div class="form-row">
+                            <div class="input-wrap">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                </svg>
+                                <input
+                                    type="text"
+                                    id="title-input"
+                                    name="title"
+                                    placeholder="Título del ítem…"
+                                    maxlength="120"
+                                    autocomplete="off"
+                                    required
+                                >
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                Crear
+                            </button>
+                        </div>
+                        <div id="error-banner" class="error-banner" role="alert">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 8v4M12 16h.01"/>
+                            </svg>
+                            <span id="error-text"></span>
+                        </div>
+                    </form>
+                </div>
             </div>
+
+            <!-- Items list -->
+            <div class="card">
+                <div class="card-header">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+                    </svg>
+                    <span>Ítems</span>
+                    <span id="count-badge" class="badge">0</span>
+                </div>
+                <div id="items-container" class="items-wrap">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+
         </div>
     </div>
 
     <script>
-        // Top-level constants — accessible from all functions
-        const API_BASE = '/api/items';
+        // ── Constants ──────────────────────────────────────────────
+        const API_BASE       = '/api/items';
         const itemsContainer = document.getElementById('items-container');
-        const titleInput = document.getElementById('title-input');
+        const titleInput     = document.getElementById('title-input');
+        const errorBanner    = document.getElementById('error-banner');
+        const errorText      = document.getElementById('error-text');
+        const countBadge     = document.getElementById('count-badge');
 
+        // ── SVG helpers ────────────────────────────────────────────
+        const SVG_TRASH = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14H6L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4h6v2"/>
+            </svg>`;
+
+        const SVG_EMPTY = `
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="M9 9h6M9 13h4"/>
+            </svg>`;
+
+        // ── Error display ──────────────────────────────────────────
+        let errorTimer = null;
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorBanner.classList.add('visible');
+            clearTimeout(errorTimer);
+            errorTimer = setTimeout(() => errorBanner.classList.remove('visible'), 5000);
+        }
+
+        function hideError() {
+            errorBanner.classList.remove('visible');
+        }
+
+        // ── Render items ───────────────────────────────────────────
+        async function renderItems() {
+            try {
+                const response = await fetch(API_BASE);
+
+                if (!response.ok) throw new Error('Error al obtener los ítems.');
+
+                const items = await response.json();
+
+                countBadge.textContent = items.length;
+
+                if (items.length === 0) {
+                    itemsContainer.innerHTML = `
+                        <div class="empty-state">
+                            ${SVG_EMPTY}
+                            <p>Sin ítems. Crea uno arriba.</p>
+                        </div>`;
+                    return;
+                }
+
+                itemsContainer.innerHTML = items.map(item => `
+                    <div class="item-row" data-id="${item.id}">
+                        <span class="item-dot"></span>
+                        <span class="item-title">${escapeHtml(item.title)}</span>
+                        <span class="item-meta">#${item.id}</span>
+                        <button
+                            class="btn btn-ghost"
+                            onclick="deleteItem(${item.id})"
+                            aria-label="Borrar ítem ${item.id}"
+                            title="Borrar"
+                        >${SVG_TRASH}</button>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('renderItems:', error);
+                itemsContainer.innerHTML = `
+                    <div class="empty-state">
+                        ${SVG_EMPTY}
+                        <p>Error al cargar los ítems.</p>
+                    </div>`;
+            }
+        }
+
+        // ── Create item ────────────────────────────────────────────
         document.getElementById('item-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideError();
 
             const title = titleInput.value.trim();
 
@@ -167,57 +503,29 @@
             try {
                 const response = await fetch(API_BASE, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ title })
                 });
 
-                if (response.ok) {
-                    titleInput.value = '';
-                    await renderItems();
-                } else {
-                    showError('Error al crear el ítem.');
+                if (response.status === 422) {
+                    showError('Título inválido (vacío o demasiado largo).');
+                    return;
                 }
+
+                if (!response.ok) {
+                    showError('Error al crear el ítem.');
+                    return;
+                }
+
+                titleInput.value = '';
+                await renderItems();
+
             } catch (error) {
                 showError('Error de conexión con el servidor.');
             }
         });
 
-        async function renderItems() {
-            try {
-                const response = await fetch(API_BASE);
-
-                if (!response.ok) {
-                    throw new Error('Error al obtener los ítems.');
-                }
-
-                const items = await response.json();
-
-                if (items.length === 0) {
-                    itemsContainer.innerHTML = '<p class="empty-state">No hay ítems aún. ¡Crea uno arriba!</p>';
-                    return;
-                }
-
-                itemsContainer.innerHTML = items.map(item => `
-                    <div class="item-card" data-id="${item.id}">
-                        <span class="item-title">${escapeHtml(item.title)}</span>
-                        <button
-                            class="delete-btn"
-                            onclick="deleteItem(${item.id})"
-                            aria-label="Borrar ítem ${item.id}"
-                        >
-                            🗑️ Borrar
-                        </button>
-                    </div>
-                `).join('');
-
-            } catch (error) {
-                console.error('Error al renderizar ítems:', error);
-                itemsContainer.innerHTML = '<p class="empty-state">Error al cargar los ítems.</p>';
-            }
-        }
-
+        // ── Delete item ────────────────────────────────────────────
         async function deleteItem(itemId) {
             try {
                 const response = await fetch(`${API_BASE}/${itemId}`, {
@@ -227,32 +535,23 @@
                 if (response.ok || response.status === 204) {
                     await renderItems();
                 } else if (response.status === 404) {
-                    console.log('Ítem no encontrado.');
+                    await renderItems();
                 } else {
-                    throw new Error('Error al borrar el ítem.');
+                    console.error('Error al borrar ítem:', response.status);
                 }
             } catch (error) {
-                console.error('Error al borrar ítem:', error);
+                console.error('deleteItem:', error);
             }
         }
 
-        function showError(message) {
-            const errorMessage = document.getElementById('error-message');
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
-
-            setTimeout(() => {
-                errorMessage.style.display = 'none';
-            }, 5000);
-        }
-
+        // ── Utility ────────────────────────────────────────────────
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
 
-        // Render items on page load
+        // ── Init ───────────────────────────────────────────────────
         renderItems();
     </script>
 </body>
