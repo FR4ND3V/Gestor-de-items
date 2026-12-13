@@ -1,8 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Request
-from app.db import get_connection, init_db
+from app.db import get_connection
 from app.models import ItemCreate, ItemOut
-from datetime import datetime
-from pathlib import Path
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -15,21 +14,14 @@ def create_item(request: Request, item: ItemCreate):
     conn = get_connection(db_path)
     cursor = conn.cursor()
     
-    # Generate unique ID to avoid conflicts
-    existing_items = cursor.execute("SELECT id FROM items").fetchall()
-    if existing_items:
-        max_id = max(row[0] for row in existing_items)
-        new_id = max_id + 1
-    else:
-        new_id = 1
-    
-    created_at = datetime.utcnow().isoformat()
+    created_at = datetime.now(timezone.utc).isoformat()
     
     cursor.execute(
-        "INSERT INTO items (id, title, created_at) VALUES (?, ?, ?)",
-        (new_id, item.title, created_at)
+        "INSERT INTO items (title, created_at) VALUES (?, ?)",
+        (item.title, created_at)
     )
     conn.commit()
+    new_id = cursor.lastrowid
     conn.close()
     
     return ItemOut(id=new_id, title=item.title, created_at=created_at)
