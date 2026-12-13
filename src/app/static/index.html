@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomico - Gestión de Ítems</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .items-list {
+            margin-top: 30px;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 20px;
+        }
+        .items-list h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .item-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .item-card:hover {
+            transform: translateX(5px);
+            background: #f0f1f3;
+        }
+        .item-title {
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+        }
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+        .delete-btn:hover {
+            box-shadow: 0 3px 15px rgba(255, 107, 107, 0.4);
+        }
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Atomico - Gestión de Ítems</h1>
+        
+        <div id="error-message" class="error-message"></div>
+        
+        <form id="item-form">
+            <div class="form-group">
+                <label for="title-input">Título del ítem:</label>
+                <input 
+                    type="text" 
+                    id="title-input" 
+                    name="title" 
+                    placeholder="Escribe el título aquí..."
+                    maxlength="120"
+                    required
+                >
+            </div>
+            <button type="submit">Crear Ítem</button>
+        </form>
+        
+        <div class="items-list">
+            <h2>Ítems existentes:</h2>
+            <div id="items-container">
+                <p class="empty-state">No hay ítems aún. ¡Crea uno arriba!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/items';
+        
+        document.getElementById('item-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const titleInput = document.getElementById('title-input');
+            const errorMessage = document.getElementById('error-message');
+            const itemsContainer = document.getElementById('items-container');
+            
+            const title = titleInput.value.trim();
+            
+            if (!title) {
+                showError('El título no puede estar vacío.');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ title })
+                });
+                
+                if (response.ok) {
+                    const newItem = await response.json();
+                    titleInput.value = '';
+                    renderItems();
+                } else {
+                    showError('Error al crear el ítem.');
+                }
+            } catch (error) {
+                showError('Error de conexión con el servidor.');
+            }
+        });
+        
+        async function renderItems() {
+            try {
+                const response = await fetch(API_BASE);
+                
+                if (!response.ok) {
+                    throw new Error('Error al obtener los ítems.');
+                }
+                
+                const items = await response.json();
+                
+                if (items.length === 0) {
+                    itemsContainer.innerHTML = '<p class="empty-state">No hay ítems aún. ¡Crea uno arriba!</p>';
+                    return;
+                }
+                
+                itemsContainer.innerHTML = items.map(item => `
+                    <div class="item-card" data-id="${item.id}">
+                        <span class="item-title">${escapeHtml(item.title)}</span>
+                        <button 
+                            class="delete-btn" 
+                            onclick="deleteItem(${item.id})"
+                            aria-label="Borrar ítem ${item.id}"
+                        >
+                            🗑️ Borrar
+                        </button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error al renderizar ítems:', error);
+                itemsContainer.innerHTML = '<p class="empty-state">Error al cargar los ítems.</p>';
+            }
+        }
+        
+        async function deleteItem(itemId) {
+            try {
+                const response = await fetch(`${API_BASE}/${itemId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok || response.status === 204) {
+                    renderItems();
+                } else if (response.status === 404) {
+                    console.log('Ítem no encontrado.');
+                } else {
+                    throw new Error('Error al borrar el ítem.');
+                }
+            } catch (error) {
+                console.error('Error al borrar ítem:', error);
+            }
+        }
+        
+        function showError(message) {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Render items on page load
+        renderItems();
+    </script>
+</body>
+</html>
